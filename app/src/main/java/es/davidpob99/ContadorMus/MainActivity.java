@@ -27,12 +27,10 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.ads.MobileAds;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -41,12 +39,14 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
     public List<Partida> partidas;
     private RecyclerView rv;
     private RVAdapter adapter;
     private SharedPreferences prefs;
     private SharedPreferences.Editor editor;
+    private boolean primerUso;
+    private boolean consentimientoPedido;
 
 
     @Override
@@ -62,30 +62,13 @@ public class MainActivity extends AppCompatActivity {
         editor = prefs.edit();
 
         // Ver si es el primer uso de la app
-        if (prefs.getBoolean("firstrun", true)) {
+        primerUso = prefs.getBoolean("firstrun", true);
+        if (primerUso) {
             editor.clear().commit(); // borrar todos los datos
             Intent myIntent = new Intent(MainActivity.this, IntroActivity.class);
             startActivity(myIntent);
         }
-        // Iniciar AdMob
-        new Thread(
-                () -> {
-                    MobileAds.initialize(this, initializationStatus -> {
-                    });
-                })
-                .start();
-
-
-
-        // Restaurar partidas guardadas
-        Gson gson = new Gson();
-        final String mPartidasGuardadas = prefs.getString("partidas", "");
-        Type listType = new TypeToken<ArrayList<Partida>>() {
-        }.getType();
-        partidas = gson.fromJson(mPartidasGuardadas, listType);
-        if (partidas == null) partidas = new ArrayList<>(); // Constructor para no romper la app
-        // Log.i("RESTAURAR", String.valueOf(partidas.size()));
-
+        partidas = new ArrayList<>();
         FloatingActionButton fab = findViewById(R.id.fab);
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -110,6 +93,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        menu.findItem(R.id.action_ads).setVisible(Anuncios.opcionesNecesarias(this));
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    // Lee las partidas guardadas, que otras pantallas pueden haber modificado
+    private void restaurarPartidas() {
+        Type listType = new TypeToken<ArrayList<Partida>>() {
+        }.getType();
+        List<Partida> guardadas = new Gson().fromJson(prefs.getString("partidas", ""), listType);
+        partidas.clear();
+        if (guardadas != null) partidas.addAll(guardadas);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
@@ -118,29 +122,22 @@ public class MainActivity extends AppCompatActivity {
 
         //noinspection SimplifiableIfStatement
         // Ver que entrada del menú ha sido pulsada
-        switch (id) {
-            case R.id.action_privacy: {
-                Intent myIntent = new Intent(MainActivity.this, TextoActivity.class);
-                myIntent.putExtra("action", "privacy");
-                startActivity(myIntent);
-                break;
-            }
-            case R.id.action_third: {
-                Intent myIntent = new Intent(MainActivity.this, TextoActivity.class);
-                myIntent.putExtra("action", "third");
-                startActivity(myIntent);
-                break;
-            }
-            case R.id.action_about: {
-                Intent myIntent = new Intent(MainActivity.this, AboutActivity.class);
-                startActivity(myIntent);
-                break;
-            }
-            case R.id.action_tutorial: {
-                Intent myIntent = new Intent(MainActivity.this, IntroActivity.class);
-                startActivity(myIntent);
-                break;
-            }
+        if (id == R.id.action_privacy) {
+            Intent myIntent = new Intent(MainActivity.this, TextoActivity.class);
+            myIntent.putExtra("action", "privacy");
+            startActivity(myIntent);
+        } else if (id == R.id.action_ads) {
+            Anuncios.mostrarOpciones(this);
+        } else if (id == R.id.action_third) {
+            Intent myIntent = new Intent(MainActivity.this, TextoActivity.class);
+            myIntent.putExtra("action", "third");
+            startActivity(myIntent);
+        } else if (id == R.id.action_about) {
+            Intent myIntent = new Intent(MainActivity.this, AboutActivity.class);
+            startActivity(myIntent);
+        } else if (id == R.id.action_tutorial) {
+            Intent myIntent = new Intent(MainActivity.this, IntroActivity.class);
+            startActivity(myIntent);
         }
 
         return super.onOptionsItemSelected(item);
@@ -150,6 +147,7 @@ public class MainActivity extends AppCompatActivity {
     public void onResume() {
         super.onResume();
 
+        restaurarPartidas();
         Gson gson = new Gson();
 
         if (getIntent().getStringExtra("partidaNueva") != null) {
@@ -157,13 +155,15 @@ public class MainActivity extends AppCompatActivity {
             String mPartidaString = getIntent().getStringExtra("partidaNueva");
             Partida mPartida = gson.fromJson(mPartidaString, Partida.class);
             partidas.add(mPartida);
+            getIntent().removeExtra("partidaNueva"); // No volver a añadirla en el siguiente onResume
             // if (partidas.size()>0) Log.i("I",String.valueOf(partidas.get(partidas.size()-1).nvacas));
         }
 
         if (getIntent().getIntExtra("borrar", -1) != -1) {
             // Acción de borrar enviada desde InfoPartida
             int borrar = getIntent().getIntExtra("borrar", -1);
-            partidas.remove(borrar);
+            if (borrar < partidas.size()) partidas.remove(borrar);
+            getIntent().removeExtra("borrar");
             // if (partidas.size()>0) Log.i("I",String.valueOf(partidas.get(partidas.size()-1).nvacas));
         }
 
@@ -174,6 +174,14 @@ public class MainActivity extends AppCompatActivity {
             prefs.edit().putBoolean("firstrun", false).apply();
         }
         adapter.notifyDataSetChanged();
+
+        // En el primer uso la introducción tapa esta pantalla: se pide al volver de ella
+        if (primerUso) {
+            primerUso = false;
+        } else if (!consentimientoPedido) {
+            consentimientoPedido = true;
+            Anuncios.pedirConsentimiento(this, this::invalidateOptionsMenu);
+        }
     }
 
     @Override

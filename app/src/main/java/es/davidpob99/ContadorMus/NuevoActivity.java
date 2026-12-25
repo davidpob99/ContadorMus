@@ -22,14 +22,13 @@ package es.davidpob99.ContadorMus;
 import android.content.Intent;
 import android.os.Bundle;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import android.view.View;
 import android.widget.EditText;
 
 import com.google.gson.Gson;
 
-public class NuevoActivity extends AppCompatActivity {
+public class NuevoActivity extends BaseActivity {
 
     EditText e1Nombre;
     EditText e1J1;
@@ -77,6 +76,7 @@ public class NuevoActivity extends AppCompatActivity {
                 String mPartidaString = gson.toJson(mPartida);
                 Intent myIntent = new Intent(NuevoActivity.this, MainActivity.class);
                 myIntent.putExtra("partidaNueva", mPartidaString); //Optional parameters
+                myIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 NuevoActivity.this.startActivity(myIntent);
 
             }

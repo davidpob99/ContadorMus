@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+
+# Gson guarda las partidas usando los nombres de los campos: si R8 los cambia, se pierden los datos
+-keep class es.davidpob99.ContadorMus.Partida { *; }
+-keep class es.davidpob99.ContadorMus.Equipo { *; }
+
+# WorkManager (dependencia de AdMob) crea su base de datos por reflexión; sin esto la app no arranca
+-keep class * extends androidx.room.RoomDatabase { void <init>(); }

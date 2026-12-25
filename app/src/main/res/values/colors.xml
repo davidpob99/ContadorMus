@@ -21,4 +21,5 @@
     <color name="colorPrimary">#448aff</color>
     <color name="colorPrimaryDark">#005ecb</color>
     <color name="colorAccent">#965994</color>
+    <color name="fondo">#fafafa</color>
 </resources>

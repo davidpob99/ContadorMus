@@ -19,15 +19,14 @@
 
 package es.davidpob99.ContadorMus;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import android.util.Log;
-import android.view.KeyEvent;
 import android.view.View;
+import android.widget.Toast;
 
-public class AboutActivity extends AppCompatActivity {
+public class AboutActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,25 +35,18 @@ public class AboutActivity extends AppCompatActivity {
     }
 
     public void clickedGit(View v) {
-        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("http://github.com/davidpob99/ContadorMus"));
-        startActivity(browserIntent);
+        abrir("https://github.com/davidpob99/ContadorMus");
     }
 
     public void clickedLicense(View v) {
-        try {
-            Intent myIntent = new Intent(AboutActivity.this, TextoActivity.class);
-            myIntent.putExtra("action", "license");
-            startActivity(myIntent);
-        } catch (Exception e) {
-            Log.e("OPEN LICENSE", "exception", e);
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.gnu.org/licenses/gpl-3.0-standalone.html"));
-            startActivity(browserIntent);
-        }
+        abrir(getString(R.string.license_url));
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        startActivity(new Intent(AboutActivity.this, MainActivity.class));
-        return super.onKeyDown(keyCode, event);
+    private void abrir(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+        }
     }
 }

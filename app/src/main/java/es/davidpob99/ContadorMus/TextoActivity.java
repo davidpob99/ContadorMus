@@ -19,19 +19,14 @@
 
 package es.davidpob99.ContadorMus;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import android.util.Log;
-import android.view.KeyEvent;
 import android.widget.TextView;
 
-import ru.noties.markwon.Markwon;
+import io.noties.markwon.Markwon;
 
 import static android.text.Html.fromHtml;
 
-public class TextoActivity extends AppCompatActivity {
+public class TextoActivity extends BaseActivity {
 
     TextView texto;
     String action;
@@ -50,31 +45,10 @@ public class TextoActivity extends AppCompatActivity {
                 break;
 
             case "third":
-                Markwon.setMarkdown(texto, getString(R.string.third_text));
+                Markwon.create(this).setMarkdown(texto, getString(R.string.third_text));
                 setTitle(getString(R.string.action_third));
                 break;
 
-            case "license":
-                startActivity(new Intent(TextoActivity.this, AboutActivity.class));
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.license_url)));
-                startActivity(browserIntent);
-                break;
         }
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        switch (action) {
-            case "privacy":
-                startActivity(new Intent(TextoActivity.this, MainActivity.class));
-                break;
-            case "third":
-                startActivity(new Intent(TextoActivity.this, MainActivity.class));
-                break;
-            case "license":
-                startActivity(new Intent(TextoActivity.this, AboutActivity.class));
-                break;
-        }
-        return super.onKeyDown(keyCode, event);
     }
 }

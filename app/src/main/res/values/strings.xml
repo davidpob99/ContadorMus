@@ -21,6 +21,7 @@
     <string name="app_name">Contador Mus</string>
     <string name="action_tutorial">Tutorial</string>
     <string name="action_privacy">Política de privacidad</string>
+    <string name="action_ads">Privacidad de los anuncios</string>
     <string name="action_third">Librerías de terceros</string>
     <string name="action_about">Acerca de</string>
     <string name="action_license">Licencia</string>
@@ -31,21 +32,29 @@
     <string name="title_activity_info_partida">Partida Actual</string>
     <string name="title_activity_intro">Introducción</string>
     <string name="about_text">Un simple contador para partidas de mus \n \n
-        Copyright &#169; 2016-2024 David Población\n\n
+        Copyright &#169; 2016-2026 David Población\n\n
         Este programa es libre: puede redistribuirlo y/o modificarlo bajo los términos de GNU General Public License (GPL), versión 3, tal y como está publicada en la Free Software Foundation. \n\n
         Este programa se distribuye con la esperanza de resultar útil, pero SIN NINGUNA GARANTÍA; incluso sin la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA UN PROPÓSITO PARTICULAR. Ver la GNU General Public License (GPL), versión 3, para
         más detalles.</string>
     <string name="privacy_text">
     <![CDATA[
-        <p>Las aplicación no usa nungún sistema de análisis de datos, es decir, todos los datos que se ingresan en la app no se envían a ningún servidor por lo que quedan grabados exclusivamente en el dispositivo del usuario, siendo este el único propietario de los mismos.</p>
+        <p>Los datos que se introducen en la aplicación (nombres de equipos y jugadores, puntuaciones y observaciones) se guardan en el dispositivo y el desarrollador no los recibe. Si el usuario tiene activada la copia de seguridad de Android, Google puede incluirlos en la copia de su cuenta. Se borran al eliminar la partida, al borrar los datos de la aplicación o al desinstalarla.</p>
 
-        <p>Asimismo, Google como distribuidor de las aplicaciones en su plataforma Google Play (http://play.google.com), puede recoger datos de adquisición, entre otros.<br><br>
-        Los anuncios que usa la aplicación son provistos por AdMob <https://www.google.com/admob/>, un producto de Google que puede recopilar información sobre su uso. Para restringir su personalización, hágalo en los ajustes de privacidad de la cuenta de Google.<br><br>
-        Ver política de privacidad de Google (https://www.google.com/policies/privacy/)</p>
+        <h4>Anuncios</h4>
 
-        <h4>Modificaciones a la Política de Privacidad</h4>
+        <p>La aplicación muestra anuncios de Google AdMob. Para ofrecerlos, medirlos y evitar el fraude, Google puede recoger y compartir el identificador de publicidad y otros identificadores del dispositivo, la dirección IP (de la que se puede deducir la ubicación aproximada), las interacciones con los anuncios y datos de diagnóstico.<br><br>
+        Donde la ley lo exige, se pide el consentimiento antes de solicitar anuncios. Se puede cambiar en cualquier momento en el menú «Privacidad de los anuncios». También se puede restablecer o eliminar el identificador de publicidad en los ajustes de Android.<br><br>
+        Cómo usa Google estos datos: https://policies.google.com/technologies/partner-sites<br>
+        Política de privacidad de Google: https://policies.google.com/privacy</p>
 
-        <p>El desarrollador se reserva el derecho de modificar, rectificar, alterar, agregar o eliminar cualquier punto del presente escrito en cualquier momento y sin previo aviso, siendo su responsabilidad el mantenerse informado del mismo para una adecuada administración de su información.</p>
+        <h4>Contacto</h4>
+
+        <p>https://github.com/davidpob99/ContadorMus/issues<br>Las incidencias son públicas: no incluya datos personales en ellas.</p>
+
+        <h4>Cambios y política completa</h4>
+
+        <p>La versión completa y actualizada de esta política, con la información sobre conservación de datos y derechos, está en:<br>
+        https://github.com/davidpob99/ContadorMus/blob/master/PRIVACY.md</p>
 
         ]]></string>
     <string name="license_url">https://www.gnu.org/licenses/gpl-3.0-standalone.html</string>
@@ -61,6 +70,20 @@
 
            http://www.apache.org/licenses/LICENSE-2.0\n\n
 
+        Unless required by applicable law or agreed to in writing, software
+        distributed under the License is distributed on an "AS IS" BASIS,
+        WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+        See the License for the specific language governing permissions and
+        limitations under the License.
+
+        \n## Gson\n
+
+        Copyright 2008 Google Inc.\n\n
+
+        Licensed under the Apache License, Version 2.0 (the "License");
+        you may not use this file except in compliance with the License.
+        You may obtain a copy of the License at\n\n
+            http://www.apache.org/licenses/LICENSE-2.0\n\n
         Unless required by applicable law or agreed to in writing, software
         distributed under the License is distributed on an "AS IS" BASIS,
         WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.

@@ -105,6 +105,7 @@
 
                 <TextView
                     android:id="@+id/tvGrande"
+                    android:freezesText="true"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -294,6 +295,7 @@
 
                 <TextView
                     android:id="@+id/tvChica"
+                    android:freezesText="true"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -482,6 +484,7 @@
 
                 <TextView
                     android:id="@+id/tvPar"
+                    android:freezesText="true"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -670,6 +673,7 @@
 
                 <TextView
                     android:id="@+id/tvJuego"
+                    android:freezesText="true"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

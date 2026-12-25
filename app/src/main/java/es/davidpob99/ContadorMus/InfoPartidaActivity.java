@@ -26,16 +26,14 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.Gson;
@@ -48,7 +46,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-public class InfoPartidaActivity extends AppCompatActivity {
+public class InfoPartidaActivity extends BaseActivity {
 
     Partida mPartida;
 
@@ -106,15 +104,16 @@ public class InfoPartidaActivity extends AppCompatActivity {
 
         // ANUNCIOS
         mAdView = findViewById(R.id.adView);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        mAdView.loadAd(adRequest);
+        Anuncios.cargarBanner(mAdView);
 
         // PREFERENCIAS
         prefs = this.getSharedPreferences("prefs", Context.MODE_PRIVATE);
         editor = prefs.edit();
 
         // Obtener la partida actual desde Main
-        final String mPartidaString = getIntent().getStringExtra("partidaActual");
+        final String mPartidaString = savedInstanceState != null
+                ? savedInstanceState.getString("partidaActual")
+                : getIntent().getStringExtra("partidaActual");
         if (mPartida == null)
             mPartida = gson.fromJson(mPartidaString, Partida.class);
         // Obtener la posición del elemento desde Main
@@ -154,8 +153,14 @@ public class InfoPartidaActivity extends AppCompatActivity {
         });
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         final String fromActivity = getIntent().getStringExtra("from");
-        if (fromActivity != null && fromActivity.equals("ManoActivity"))
+        if (savedInstanceState == null && fromActivity != null && fromActivity.equals("ManoActivity"))
             fab.performClick();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("partidaActual", new Gson().toJson(mPartida));
     }
 
     @Override
@@ -186,6 +191,7 @@ public class InfoPartidaActivity extends AppCompatActivity {
                     public void onClick(DialogInterface dialog, int which) {
                         Intent myIntent = new Intent(InfoPartidaActivity.this, MainActivity.class);
                         myIntent.putExtra("borrar", position);
+                        myIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                         startActivity(myIntent);
                     }
                 });
@@ -251,11 +257,5 @@ public class InfoPartidaActivity extends AppCompatActivity {
             fabClassic.setBackgroundTintList(ColorStateList.valueOf(Color.GRAY));
             ayuda.setText(getResources().getString(R.string.infopartida_mayuda2));
         }
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        startActivity(new Intent(InfoPartidaActivity.this, MainActivity.class));
-        return super.onKeyDown(keyCode, event);
     }
 }

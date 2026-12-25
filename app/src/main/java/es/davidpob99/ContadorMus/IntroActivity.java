@@ -24,8 +24,8 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.github.paolorotolo.appintro.AppIntro;
-import com.github.paolorotolo.appintro.AppIntroFragment;
+import com.github.appintro.AppIntro;
+import com.github.appintro.AppIntroFragment;
 
 public class IntroActivity extends AppIntro {
 
@@ -38,25 +38,25 @@ public class IntroActivity extends AppIntro {
         setDoneText("HECHO");
 
         // Just set a title, description, background and image. AppIntro will do the rest.
-        addSlide(AppIntroFragment.newInstance("Bienvenido",
+        addSlide(AppIntroFragment.createInstance("Bienvenido",
                 "Para comenzar, cree una nueva partida en '+' y rellene los datos. En esta vista se irán añadiendo las partidas. Para abrir una partida, toque en ella.",
                 R.drawable.screenshot_main,
-                getResources().getColor(R.color.colorPrimary)));
+                R.color.colorPrimary));
 
-        addSlide(AppIntroFragment.newInstance("Información",
+        addSlide(AppIntroFragment.createInstance("Información",
                 "Para guardar una nueva jugada o lance, pulse en cualquiera de los botones inferiores, dependiendo si se prefiere el contador moderno (derecha) o el clásico (izquierda).",
                 R.drawable.screenshot_info,
-                getResources().getColor(R.color.colorPrimaryDark)));
+                R.color.colorPrimaryDark));
 
-        addSlide(AppIntroFragment.newInstance("Opción A: Contador Moderno",
+        addSlide(AppIntroFragment.createInstance("Opción A: Contador Moderno",
                 "Rellene los datos correspondientes a cada jugada y después de haber descubierto las cartas marque el ganador de cada una y pulse el botón.",
                 R.drawable.screenshot_mano,
-                getResources().getColor(R.color.colorAccent)));
+                R.color.colorAccent));
 
-        addSlide(AppIntroFragment.newInstance("Opción B: Contador Clásico",
+        addSlide(AppIntroFragment.createInstance("Opción B: Contador Clásico",
                 "Posibilidad de acceder al antiguo contador pulsando el botón izquierdo a la hora de comenzar una nueva jugada.",
                 R.drawable.screenshot_classic,
-                getResources().getColor(R.color.cardview_dark_background)));
+                androidx.cardview.R.color.cardview_dark_background));
 
 
     }

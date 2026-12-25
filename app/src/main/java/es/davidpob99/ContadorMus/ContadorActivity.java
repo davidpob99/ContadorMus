@@ -24,14 +24,13 @@ import static android.content.ContentValues.TAG;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -42,7 +41,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.gson.Gson;
 
-public class ContadorActivity extends AppCompatActivity implements View.OnClickListener {
+public class ContadorActivity extends BaseActivity implements View.OnClickListener {
 
     Partida mPartida;
 
@@ -59,7 +58,9 @@ public class ContadorActivity extends AppCompatActivity implements View.OnClickL
         setContentView(R.layout.activity_contador);
 
         Gson gson = new Gson();
-        final String mPartidaString = getIntent().getStringExtra("partidaActual");
+        final String mPartidaString = savedInstanceState != null
+                ? savedInstanceState.getString("partidaActual")
+                : getIntent().getStringExtra("partidaActual");
         mPartida = gson.fromJson(mPartidaString, Partida.class);
 
         tx1 = findViewById(R.id.textView2);
@@ -121,38 +122,22 @@ public class ContadorActivity extends AppCompatActivity implements View.OnClickL
         btn1012 = findViewById(R.id.button1012);
         btn1012.setOnClickListener(this);
 
-        AdRequest adRequestInter = new AdRequest.Builder().build();
-        InterstitialAd.load(this, getResources().getString(R.string.interstitial_full_screen), adRequestInter,
-                new InterstitialAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        mInterstitialAd = interstitialAd;
-                        Log.i(TAG, "onAdLoaded");
-                    }
-
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error
-                        Log.d("Ads", loadAdError.toString());
-                        mInterstitialAd = null;
-                    }
-                });
+        if (Anuncios.sePuedenPedir(this)) cargarIntersticial();
 
         et1.setText(mPartida.e1.getJugador1() + " - " + mPartida.e1.getJugador2());
         et2.setText(mPartida.e2.getJugador1() + " - " + mPartida.e2.getJugador2());
         actualizarMarcador();
 
-        mAdView = findViewById(R.id.adView);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        mAdView.loadAd(adRequest);
-    }
+        // Al volver atrás hay que devolver la puntuación a InfoPartida
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                volver();
+            }
+        });
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        volver();
-        return super.onKeyDown(keyCode, event);
+        mAdView = findViewById(R.id.adView);
+        Anuncios.cargarBanner(mAdView);
     }
 
     @Override
@@ -163,157 +148,103 @@ public class ContadorActivity extends AppCompatActivity implements View.OnClickL
 
     @Override
     public void onClick(View v) {
-        switch (v.getId()) {
-            case R.id.button1:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 1);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button2:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 2);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button3:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 3);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button4:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 5);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button5:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 10);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button6:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 40);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button7:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 1);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button8:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 2);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button9:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 3);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button10:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 5);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button11:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 10);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button12:
-                mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 40);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button101:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 1);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button102:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 2);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button103:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 3);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button104:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 5);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button105:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 10);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button106:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 40);
-                comprobar();
-                actualizarMarcador();
-
-                break;
-            case R.id.button107:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 1);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button108:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 2);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button109:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 3);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button1010:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 5);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button1011:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 10);
-                comprobar();
-                actualizarMarcador();
-                break;
-            case R.id.button1012:
-                mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 40);
-                comprobar();
-                actualizarMarcador();
-                break;
-            /*case R.id.bReset:
-                mPartida.e1.setPuntuacion(0);
-                comprobar();
-                actualizarMarcador();
-                mPartida.e2.setPuntuacion(0);
-                comprobar();
-                actualizarMarcador();
-                mPartida.e1.setJuegos(0);
-                mPartida.e2.setJuegos(0);
-                mPartida.e1.setVacas(0);
-                vac1= "Juegos: " + String.valueOf(mPartida.e1.getJuegos()) + ", Vacas: " + String.valueOf(mPartida.e1.getVacas());
-                v1.setText(vac1);
-                mPartida.e2.setVacas(0);
-                vac2= "Juegos: " + String.valueOf(mPartida.e2.getJuegos()) + ", Vacas: " + String.valueOf(mPartida.e2.getVacas());
-                v2.setText(vac2);
-                break;
-            case R.id.bModern:
-                volver();
-                break;*/
+        int id = v.getId();
+        if (id == R.id.button1) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 1);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button2) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 2);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button3) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 3);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button4) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 5);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button5) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 10);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button6) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() + 40);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button7) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 1);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button8) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 2);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button9) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 3);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button10) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 5);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button11) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 10);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button12) {
+            mPartida.e1.setPuntuacion(mPartida.getE1().getPuntuacion() - 40);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button101) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 1);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button102) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 2);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button103) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 3);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button104) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 5);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button105) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 10);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button106) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() + 40);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button107) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 1);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button108) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 2);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button109) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 3);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button1010) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 5);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button1011) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 10);
+            comprobar();
+            actualizarMarcador();
+        } else if (id == R.id.button1012) {
+            mPartida.e2.setPuntuacion(mPartida.getE2().getPuntuacion() - 40);
+            comprobar();
+            actualizarMarcador();
         }
     }
 
@@ -369,16 +300,47 @@ public class ContadorActivity extends AppCompatActivity implements View.OnClickL
         String mPartidaString = gson.toJson(mPartida);
         Intent myIntent = new Intent(ContadorActivity.this, InfoPartidaActivity.class);
         myIntent.putExtra("partidaActual", mPartidaString); //Optional parameters
+        myIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); // Sustituye a la InfoPartida anterior
         startActivity(myIntent);
     }
 
+    private void cargarIntersticial() {
+        AdRequest adRequestInter = new AdRequest.Builder().build();
+        InterstitialAd.load(this, getResources().getString(R.string.interstitial_full_screen), adRequestInter,
+                new InterstitialAdLoadCallback() {
+                    @Override
+                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
+                        // The mInterstitialAd reference will be null until
+                        // an ad is loaded.
+                        mInterstitialAd = interstitialAd;
+                        Log.i(TAG, "onAdLoaded");
+                    }
+
+                    @Override
+                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                        // Handle the error
+                        Log.d("Ads", loadAdError.toString());
+                        mInterstitialAd = null;
+                    }
+                });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("partidaActual", new Gson().toJson(mPartida));
+    }
+
     private void showInterstitial() {
+        if (mInterstitialAd == null) { // Sin conexión, sin consentimiento o aún sin cargar
+            volver();
+            return;
+        }
         mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdClicked() {
                 // Called when a click is recorded for an ad.
                 Log.d(TAG, "Ad was clicked.");
-                volver();
             }
 
             @Override
@@ -410,10 +372,6 @@ public class ContadorActivity extends AppCompatActivity implements View.OnClickL
                 Log.d(TAG, "Ad showed fullscreen content.");
             }
         });
-        if (mInterstitialAd != null) {
-            mInterstitialAd.show(ContadorActivity.this);
-        } else {
-            Log.d("Ads", "The interstitial ad wasn't ready yet.");
-        }
+        mInterstitialAd.show(ContadorActivity.this);
     }
 }

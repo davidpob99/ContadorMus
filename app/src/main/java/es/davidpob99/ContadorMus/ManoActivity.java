@@ -24,7 +24,6 @@ import static android.content.ContentValues.TAG;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.RadioButton;
@@ -32,7 +31,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.gms.ads.AdError;
@@ -45,7 +43,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.Gson;
 
-public class ManoActivity extends AppCompatActivity {
+public class ManoActivity extends BaseActivity {
 
     TextView e1Nombre;
     TextView e2Nombre;
@@ -126,7 +124,9 @@ public class ManoActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
         Gson gson = new Gson();
 
-        final String mPartidaString = getIntent().getStringExtra("partidaActual");
+        final String mPartidaString = savedInstanceState != null
+                ? savedInstanceState.getString("partidaActual")
+                : getIntent().getStringExtra("partidaActual");
         mPartida = gson.fromJson(mPartidaString, Partida.class);
 
         e1Nombre = findViewById(R.id.tvE1Nombre);
@@ -203,27 +203,9 @@ public class ManoActivity extends AppCompatActivity {
         rb1Juego = findViewById(R.id.checkE1Juego);
         rb2Juego = findViewById(R.id.checkE2Juego);
 
-        AdRequest adRequestInter = new AdRequest.Builder().build();
-        InterstitialAd.load(this, getResources().getString(R.string.interstitial_full_screen), adRequestInter,
-                new InterstitialAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        mInterstitialAd = interstitialAd;
-                        Log.i(TAG, "onAdLoaded");
-                    }
-
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error
-                        Log.d("Ads", loadAdError.toString());
-                        mInterstitialAd = null;
-                    }
-                });
+        if (Anuncios.sePuedenPedir(this)) cargarIntersticial();
         mAdView = findViewById(R.id.adView);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        mAdView.loadAd(adRequest);
+        Anuncios.cargarBanner(mAdView);
 
         FloatingActionButton fab = findViewById(R.id.fab);
         fab.setOnClickListener(new View.OnClickListener() {
@@ -289,160 +271,111 @@ public class ManoActivity extends AppCompatActivity {
         // grande.setFilters(new InputFilter[]{ new CustomRangeInputFilter(0,40)});
     }
 
+
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        startActivity(new Intent(ManoActivity.this, InfoPartidaActivity.class));
-        return super.onKeyDown(keyCode, event);
+    public boolean onSupportNavigateUp() {
+        finish(); // Volver a la InfoPartida que abrió esta pantalla, con su partida
+        return true;
     }
 
-
     public void onClicked(View v) {
-        switch (v.getId()) {
-            case R.id.button1:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b1.getText().toString())));
-                break;
-            case R.id.button2:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b2.getText().toString())));
-                break;
-            case R.id.button3:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b3.getText().toString())));
-                break;
-            case R.id.button4:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b4.getText().toString())));
-                break;
-            case R.id.button5:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b5.getText().toString())));
-                break;
-            case R.id.button6:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b6.getText().toString())));
-                break;
-            case R.id.button7:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b7.getText().toString())));
-                break;
-            case R.id.button8:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b8.getText().toString())));
-                break;
-            case R.id.button9:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b9.getText().toString())));
-                break;
-            case R.id.button10:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b10.getText().toString())));
-                break;
-            case R.id.button11:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b11.getText().toString())));
-                break;
-            case R.id.button12:
-                grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b12.getText().toString())));
-                break;
-            case R.id.button13:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b13.getText().toString())));
-                break;
-            case R.id.button14:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b14.getText().toString())));
-                break;
-            case R.id.button15:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b15.getText().toString())));
-                break;
-            case R.id.button16:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b16.getText().toString())));
-                break;
-            case R.id.button17:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b17.getText().toString())));
-                break;
-            case R.id.button18:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b18.getText().toString())));
-                break;
-            case R.id.button19:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b19.getText().toString())));
-                break;
-            case R.id.button20:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b20.getText().toString())));
-                break;
-            case R.id.button21:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b21.getText().toString())));
-                break;
-            case R.id.button22:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b22.getText().toString())));
-                break;
-            case R.id.button23:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b23.getText().toString())));
-                break;
-            case R.id.button24:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b24.getText().toString())));
-                break;
-            case R.id.button25:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b25.getText().toString())));
-                break;
-            case R.id.button26:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b26.getText().toString())));
-                break;
-            case R.id.button27:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b27.getText().toString())));
-                break;
-            case R.id.button28:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b28.getText().toString())));
-                break;
-            case R.id.button29:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b29.getText().toString())));
-                break;
-            case R.id.button30:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b30.getText().toString())));
-                break;
-            case R.id.button31:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b31.getText().toString())));
-                break;
-            case R.id.button32:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b32.getText().toString())));
-                break;
-            case R.id.button33:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b33.getText().toString())));
-                break;
-            case R.id.button34:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b34.getText().toString())));
-                break;
-            case R.id.button35:
-                par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b35.getText().toString())));
-                break;
-            case R.id.button36:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b36.getText().toString())));
-                break;
-            case R.id.button37:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b37.getText().toString())));
-                break;
-            case R.id.button38:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b38.getText().toString())));
-                break;
-            case R.id.button39:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b39.getText().toString())));
-                break;
-            case R.id.button40:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b40.getText().toString())));
-                break;
-            case R.id.button41:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b41.getText().toString())));
-                break;
-            case R.id.button42:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b42.getText().toString())));
-                break;
-            case R.id.button43:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b43.getText().toString())));
-                break;
-            case R.id.button44:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b44.getText().toString())));
-                break;
-            case R.id.button45:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b45.getText().toString())));
-                break;
-            case R.id.button46:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b46.getText().toString())));
-                break;
-            case R.id.button47:
-                juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b47.getText().toString())));
-                break;
-            case R.id.button48:
-                chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b48.getText().toString())));
-                break;
-
+        int id = v.getId();
+        if (id == R.id.button1) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b1.getText().toString())));
+        } else if (id == R.id.button2) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b2.getText().toString())));
+        } else if (id == R.id.button3) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b3.getText().toString())));
+        } else if (id == R.id.button4) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b4.getText().toString())));
+        } else if (id == R.id.button5) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b5.getText().toString())));
+        } else if (id == R.id.button6) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) + Integer.valueOf(b6.getText().toString())));
+        } else if (id == R.id.button7) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b7.getText().toString())));
+        } else if (id == R.id.button8) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b8.getText().toString())));
+        } else if (id == R.id.button9) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b9.getText().toString())));
+        } else if (id == R.id.button10) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b10.getText().toString())));
+        } else if (id == R.id.button11) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b11.getText().toString())));
+        } else if (id == R.id.button12) {
+            grande.setText(String.valueOf(Integer.valueOf(grande.getText().toString()) - Integer.valueOf(b12.getText().toString())));
+        } else if (id == R.id.button13) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b13.getText().toString())));
+        } else if (id == R.id.button14) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b14.getText().toString())));
+        } else if (id == R.id.button15) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b15.getText().toString())));
+        } else if (id == R.id.button16) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b16.getText().toString())));
+        } else if (id == R.id.button17) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b17.getText().toString())));
+        } else if (id == R.id.button18) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) + Integer.valueOf(b18.getText().toString())));
+        } else if (id == R.id.button19) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b19.getText().toString())));
+        } else if (id == R.id.button20) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b20.getText().toString())));
+        } else if (id == R.id.button21) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b21.getText().toString())));
+        } else if (id == R.id.button22) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b22.getText().toString())));
+        } else if (id == R.id.button23) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b23.getText().toString())));
+        } else if (id == R.id.button24) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b24.getText().toString())));
+        } else if (id == R.id.button25) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b25.getText().toString())));
+        } else if (id == R.id.button26) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b26.getText().toString())));
+        } else if (id == R.id.button27) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b27.getText().toString())));
+        } else if (id == R.id.button28) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b28.getText().toString())));
+        } else if (id == R.id.button29) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) + Integer.valueOf(b29.getText().toString())));
+        } else if (id == R.id.button30) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b30.getText().toString())));
+        } else if (id == R.id.button31) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b31.getText().toString())));
+        } else if (id == R.id.button32) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b32.getText().toString())));
+        } else if (id == R.id.button33) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b33.getText().toString())));
+        } else if (id == R.id.button34) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b34.getText().toString())));
+        } else if (id == R.id.button35) {
+            par.setText(String.valueOf(Integer.valueOf(par.getText().toString()) - Integer.valueOf(b35.getText().toString())));
+        } else if (id == R.id.button36) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b36.getText().toString())));
+        } else if (id == R.id.button37) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b37.getText().toString())));
+        } else if (id == R.id.button38) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b38.getText().toString())));
+        } else if (id == R.id.button39) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b39.getText().toString())));
+        } else if (id == R.id.button40) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b40.getText().toString())));
+        } else if (id == R.id.button41) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) + Integer.valueOf(b41.getText().toString())));
+        } else if (id == R.id.button42) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b42.getText().toString())));
+        } else if (id == R.id.button43) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b43.getText().toString())));
+        } else if (id == R.id.button44) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b44.getText().toString())));
+        } else if (id == R.id.button45) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b45.getText().toString())));
+        } else if (id == R.id.button46) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b46.getText().toString())));
+        } else if (id == R.id.button47) {
+            juego.setText(String.valueOf(Integer.valueOf(juego.getText().toString()) - Integer.valueOf(b47.getText().toString())));
+        } else if (id == R.id.button48) {
+            chica.setText(String.valueOf(Integer.valueOf(chica.getText().toString()) - Integer.valueOf(b48.getText().toString())));
         }
     }
 
@@ -453,16 +386,47 @@ public class ManoActivity extends AppCompatActivity {
         myIntent.putExtra("partidaActual", mPartidaString);
         if (from)
             myIntent.putExtra("from", "ManoActivity");
+        myIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); // Sustituye a la InfoPartida anterior
         startActivity(myIntent);
     }
 
+    private void cargarIntersticial() {
+        AdRequest adRequestInter = new AdRequest.Builder().build();
+        InterstitialAd.load(this, getResources().getString(R.string.interstitial_full_screen), adRequestInter,
+                new InterstitialAdLoadCallback() {
+                    @Override
+                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
+                        // The mInterstitialAd reference will be null until
+                        // an ad is loaded.
+                        mInterstitialAd = interstitialAd;
+                        Log.i(TAG, "onAdLoaded");
+                    }
+
+                    @Override
+                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                        // Handle the error
+                        Log.d("Ads", loadAdError.toString());
+                        mInterstitialAd = null;
+                    }
+                });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("partidaActual", new Gson().toJson(mPartida));
+    }
+
     private void showInterstitial() {
+        if (mInterstitialAd == null) { // Sin conexión, sin consentimiento o aún sin cargar
+            volver(false);
+            return;
+        }
         mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdClicked() {
                 // Called when a click is recorded for an ad.
                 Log.d(TAG, "Ad was clicked.");
-                volver(false);
             }
 
             @Override
@@ -494,10 +458,6 @@ public class ManoActivity extends AppCompatActivity {
                 Log.d(TAG, "Ad showed fullscreen content.");
             }
         });
-        if (mInterstitialAd != null) {
-            mInterstitialAd.show(ManoActivity.this);
-        } else {
-            Log.d("Ads", "The interstitial ad wasn't ready yet.");
-        }
+        mInterstitialAd.show(ManoActivity.this);
     }
 }
